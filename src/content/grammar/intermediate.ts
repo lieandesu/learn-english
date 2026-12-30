@@ -89,7 +89,7 @@ export const intermediate: GrammarLesson[] = [
         accept: ['If I lived near the sea, I would swim every day.', 'I would swim every day if I lived near the sea.'],
         explain: 'Use the past simple after if in an imagined situation: If I lived.',
       },
-      choice('Which one is more optimistic about getting the job?', ['If I get the job, I’ll move to Lyon.', 'If I got the job, I’d move to Lyon.', 'They mean exactly the same'], 0, 'Both are correct. The first treats the job as a real possibility, and the second treats it as a dream.'),
+      choice('Which one is more optimistic about getting the job?', ['If I get the job, I’ll move to Lyon.', 'If I got the job, I’d move to Lyon.', 'They mean exactly the same'], 0, 'Both are correct. If I get treats the job as a real possibility, and if I got treats it as a dream.'),
     ],
   },
   {
@@ -205,7 +205,7 @@ export const intermediate: GrammarLesson[] = [
       notice: 'The first hides who did it, and the second takes responsibility. Both are correct English. When you read “mistakes were made”, ask who made them.',
     },
     check: [
-      choice('Which one is passive?', ['She was painting the door.', 'The door was red.', 'The door was painted.'], 2, 'The door receives the action, with was and a participle. The first is past continuous, and the second only describes.'),
+      choice('Which one is passive?', ['She was painting the door.', 'The door was red.', 'The door was painted.'], 2, 'The door receives the action, with was and a participle. “Was painting” is past continuous, and “was red” only describes.'),
       choice('When is the passive a good choice?', ['In every formal sentence', 'When you want to sound clever', 'When you do not know who did it'], 2, 'It is useful when the doer is unknown, obvious or unimportant. Too much of it makes writing heavy.'),
     ],
     takeaways: ['Be + past participle, in any tense', 'Use it when the result matters more than the doer', 'If the doer matters, use the active or add by'],
@@ -395,12 +395,12 @@ export const intermediate: GrammarLesson[] = [
       notice: 'In the first version the balcony is wearing the blankets. When you check your own writing, look at each opening phrase and ask who it describes.',
     },
     check: [
-      choice('Which one means that Tom ate nothing else?', ['Only Tom ate soup.', 'Tom ate only soup.', 'Tom only met me for soup.'], 1, 'Only limits soup, so he ate nothing else. The first sentence means that nobody else ate soup.'),
+      choice('Which one means that Tom ate nothing else?', ['Only Tom ate soup.', 'Tom ate only soup.', 'Tom only met me for soup.'], 1, 'Only limits soup, so he ate nothing else. “Only Tom ate soup” means that nobody else did.'),
       choice('It was a very ___ film. I fell asleep.', ['boring', 'bored', 'bore'], 0, 'The film causes the feeling, so use -ing.'),
     ],
     takeaways: ['Readers attach a description to the nearest noun, so put it there', 'After an opening phrase, name the person or thing it describes', '-ing is the cause, -ed is the feeling'],
     questions: [
-      choice('Which sentence is clear?', ['Opening the window, a bird flew in.', 'When I opened the window, a bird flew in.', 'A bird flew in, opening the window.'], 1, 'Only the second one says who opened the window. In the others, the bird seems to open it.'),
+      choice('Which sentence is clear?', ['Opening the window, a bird flew in.', 'When I opened the window, a bird flew in.', 'A bird flew in, opening the window.'], 1, 'Only “When I opened the window” says who opened it. In the others, the bird seems to do it.'),
       order('He | collects | interesting | old | Japanese | prints', 'Opinion, then age, then origin.'),
       gap('We were ___ (disappoint) by the food, but the view was wonderful.', ['disappointed'], 'We had the feeling, so use -ed: disappointed.'),
       spot('She bought | a wooden old | table | at the market.', 1, 'an old wooden', 'Age comes before material: an old wooden table.'),
@@ -533,7 +533,7 @@ export const intermediate: GrammarLesson[] = [
       notice: 'Count the words in each sentence: 7, 19, 4, 3, 16. The long ones show the scene. The short ones are jokes.',
     },
     check: [
-      choice('Which version saves the surprise for the end?', ['A snake was in the box.', 'In the box was a snake.', 'There was, in the box, a snake that was inside.'], 1, 'The reader meets the box first and the snake last. The third version also puts it late, but repeats itself.'),
+      choice('Which version saves the surprise for the end?', ['A snake was in the box.', 'In the box was a snake.', 'There was, in the box, a snake that was inside.'], 1, 'The reader meets the box first and the snake last. “There was, in the box, a snake that was inside” also puts it late, but repeats itself.'),
       choice('What does a very short sentence after a long one usually do?', ['It corrects the grammar', 'It hides the idea', 'It draws attention'], 2, 'The change of pace makes the reader stop and look.'),
     ],
     takeaways: ['Follow a long sentence with a short one when you want a point to land', 'Vary your openings, not only your words', 'Put the strongest part last'],
@@ -601,7 +601,7 @@ export const intermediate: GrammarLesson[] = [
       notice: 'Point, reason, example, benefit. The reader knows what you want after one line and why after four.',
     },
     check: [
-      choice('Which one is the best topic sentence?', ['This paragraph is about trains.', 'Trains exist in many countries.', 'Night trains are the most civilised way to cross Europe.'], 2, 'It gives an opinion that needs support, so the reader wants to go on. The second is true, but there is nothing to say about it.'),
+      choice('Which one is the best topic sentence?', ['This paragraph is about trains.', 'Trains exist in many countries.', 'Night trains are the most civilised way to cross Europe.'], 2, 'It gives an opinion that needs support, so the reader wants to go on. “Trains exist in many countries” is true, but there is nothing to say about it.'),
       choice('The bus is slow. ___, it is often late.', ['However', 'What is more', 'For example'], 1, 'You are adding a second problem in the same direction.'),
     ],
     takeaways: ['Say your point first, then earn it', 'Reason, example, meaning: give the reader all three', 'Check that each linking word keeps its promise'],

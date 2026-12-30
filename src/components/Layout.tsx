@@ -1,4 +1,4 @@
-import { ChartNoAxesColumn, House, Route, Settings } from 'lucide-react'
+import { ChartNoAxesColumn, House, LibraryBig, NotebookText, Route, Settings } from 'lucide-react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import type { Category } from '../content'
 import { categories } from './ui'
@@ -12,14 +12,17 @@ const link = (category: Category, short?: string) => ({
 const home = { to: '/', label: 'Home', short: undefined, icon: House }
 const learning = [link('grammar'), link('vocabulary', 'Vocab'), link('reading'), link('writing'), link('practice')]
 const path = { to: '/path', label: 'Learning path', icon: Route }
+const notes = { to: '/notes', label: 'Notes', icon: NotebookText }
 const progress = { to: '/progress', label: 'Progress', icon: ChartNoAxesColumn }
+const resources = { to: '/resources', label: 'Resources', icon: LibraryBig }
 const settings = { to: '/settings', label: 'Settings', icon: Settings }
 
 function Logo() {
   return (
     <span className="flex items-center gap-2.5 font-heading text-lg font-semibold">
       <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" className="size-8 rounded-lg" />
-      Learn English
+      {/* The smallest phones have no room for it beside the icons. */}
+      <span className="max-[23rem]:sr-only">Learn English</span>
     </span>
   )
 }
@@ -46,7 +49,7 @@ export function AppLayout() {
           <Logo />
         </div>
         <nav aria-label="Main" className="flex flex-1 flex-col gap-1">
-          {[home, path, ...learning, progress].map((item) => (
+          {[home, path, notes, ...learning, progress, resources].map((item) => (
             <SideLink key={item.to} {...item} />
           ))}
           <div className="mt-auto pt-6">
@@ -57,8 +60,8 @@ export function AppLayout() {
 
       <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-line bg-paper pr-2 pl-4 lg:hidden">
         <Logo />
-        <nav aria-label="Learning path, progress and settings" className="flex">
-          {[path, progress, settings].map(({ to, label, icon: Icon }) => (
+        <nav aria-label="Learning path, notes, progress and settings" className="flex">
+          {[path, notes, progress, settings].map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}

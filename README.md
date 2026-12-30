@@ -49,6 +49,7 @@ Pushing to `main` tests the app and publishes it to GitHub Pages. It is built fo
 
 Each stage ends with a checkpoint: 12 questions spread over its topics, passed at 80%. It steers the suggestions and locks nothing.
 
+- **Notes** (`src/content/notes.ts`) explain every lesson and word choice in full, by topic and without a quiz.
 - **A grammar lesson** has the idea, real use, common mistakes, a quick check, practice and takeaways.
 - **A text** has an introduction, marked words, questions about detail, vocabulary and inference, open questions and an optional piece of writing. Excerpts and factual texts name their sources.
 - **A writing task** starts with a before-and-after example and the reason the second is better.
@@ -65,6 +66,10 @@ The rules are in `src/lib/learning.ts` and use only your own saved answers.
 - **Words** return after 1, 3, 7, 14 and 30 days, and sooner when forgotten.
 - **Reading** moves up a level after two texts with an average of 75%.
 - **Practice** uses what has been studied, and adds new questions only when there is not enough.
+- **Review today**, on Home, brings back questions from earlier days, up to 20 at a time. A right answer waits 3 days, then 7, 14 and 30. A missed one returns the next day.
+- **Quizzes** change the order of questions and answers every time, so an explanation must never say “the first one”.
+- **Your place** in a lesson or a half-finished quiz is kept on the device (`places.ts`).
+- **The study timer** runs on lesson, notes, text, writing and quiz pages while the tab is showing. It adds up over the day, starts again the next day and stays on the device. Home shows the total.
 - **Open writing** is judged by the learner and never counts in a score.
 
 ## Design system

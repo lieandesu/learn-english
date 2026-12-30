@@ -125,6 +125,24 @@ export function mistakes(answers: Answer[]): Question[] {
   })
 }
 
+export const REVIEW_SIZE = 20
+
+/**
+ * Questions that are due again. A right answer waits 3 days, then 7, 14 and 30. A wrong one returns the next day.
+ * `answers` must be oldest first.
+ */
+export function dueQuestions(answers: Answer[], today: string): Question[] {
+  const states = new Map<string, Pick<WordState, 'box' | 'due'>>()
+  for (const { questionId, correct, at } of marked(answers)) {
+    const day = dayKey(at)
+    const before = states.get(questionId)
+    // Being right again before it is due proves little, so the date stays.
+    if (correct && before && day < before.due) continue
+    states.set(questionId, schedule(before ?? { box: 1 }, correct ? 'good' : 'again', day))
+  }
+  return [...states].flatMap(([id, { due }]) => (due <= today && questionById.get(id)) || [])
+}
+
 export interface Score {
   key: string
   correct: number
@@ -246,6 +264,7 @@ export const practiceSets = {
   recall: { title: 'Vocabulary recall', lead: 'Read the meaning, type the word' },
   reading: { title: 'Reading comprehension', lead: 'A short passage and one question' },
   mistakes: { title: 'Review your mistakes', lead: 'Questions you missed last time' },
+  review: { title: 'Review today', lead: 'Questions from earlier days, just before you forget them' },
 } as const
 
 export type PracticeSet = keyof typeof practiceSets
@@ -256,6 +275,7 @@ export type PracticeSet = keyof typeof practiceSets
  */
 export function practicePool(set: PracticeSet, data: Data, size: number): Question[] {
   if (set === 'mistakes') return mistakes(data.answers)
+  if (set === 'review') return dueQuestions(data.answers, dayKey())
   const ofKind = questions.filter((q) => set === 'mixed' || q.kind === set)
   const seen = new Set(data.answers.map((a) => a.topic))
   const studied = (q: Question) =>

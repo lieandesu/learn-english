@@ -1,5 +1,5 @@
 import { ActivityList, ActivityRow } from '../components/ActivityRow'
-import { PageHeader, Section } from '../components/ui'
+import { LinkButton, PageHeader, Section } from '../components/ui'
 import { activityById, checkpoints, grammarLessons, stages } from '../content'
 import { stateLabels, topicStates } from '../lib/learning'
 import { useData } from '../lib/store'
@@ -16,6 +16,11 @@ export function Grammar() {
           done
             ? `${done} of ${grammarLessons.length} lessons finished. Choose the next one, or go back to one you know`
             : 'Short guided lessons: the idea, real examples, then a little practice'
+        }
+        action={
+          <LinkButton to="/notes" variant="secondary">
+            Read the notes
+          </LinkButton>
         }
       />
       {stages.map(({ level, name, aim }, i) => (

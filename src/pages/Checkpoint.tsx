@@ -4,6 +4,7 @@ import { Quiz } from '../components/Quiz'
 import { Button, FocusPage, LevelLabel, LinkButton } from '../components/ui'
 import { type Level, checkpoints, stages } from '../content'
 import { PASS, checkpointQuestions, ratio, scoreText } from '../lib/learning'
+import { loadQuiz } from '../lib/places'
 import { saveCheckpoint, useData } from '../lib/store'
 import { NotFound } from './NotFound'
 
@@ -16,7 +17,7 @@ function Test({ level }: { level: Level }) {
   const checkpoint = checkpoints[level]
   const best = useData().activities[checkpoint.id]?.score
   const following = stages[stages.findIndex((s) => s.level === level) + 1]
-  const [questions, setQuestions] = useState<ReturnType<typeof checkpointQuestions>>()
+  const [questions, setQuestions] = useState(() => (loadQuiz(checkpoint.id) ? checkpointQuestions(level) : undefined))
   const [round, setRound] = useState(0)
   const [passed, setPassed] = useState<boolean>()
 
@@ -43,6 +44,7 @@ function Test({ level }: { level: Level }) {
           )}
           <Quiz
             key={round}
+            id={checkpoint.id}
             questions={questions}
             onFinish={(score) => {
               setPassed(ratio(score) >= PASS)

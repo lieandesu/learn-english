@@ -3,6 +3,8 @@ import { type ReactNode, createContext, useContext, useEffect, useState } from '
 import { type Activity, type Question } from '../content'
 import { type ActivityState, type Data, type LogEntry, type Settings, type WritingDraft, db, defaultSettings, loadAll } from './db'
 import { PASS, type Rating, type Score, dayKey, ratio, schedule } from './learning'
+import { clearPlaces } from './places'
+import { clearStudyTime } from './studyTime'
 import { clearSync, syncNow } from './sync'
 
 const DataContext = createContext<Data | null>(null)
@@ -46,7 +48,7 @@ export const saveProgress = (id: string, category: ActivityState['category'], pr
   save(() =>
     db.transaction('rw', db.activities, async () => {
       const current = await db.activities.get(id)
-      if (current?.status === 'done') return
+      if (current && (current.status === 'done' || current.progress > progress)) return
       await db.activities.put({ id, category, status: 'started', progress, updatedAt: Date.now() })
     }),
   )
@@ -111,6 +113,8 @@ export const saveDraft = (draft: WritingDraft) =>
 export const resetEverything = () =>
   save(async () => {
     await clearSync()
+    clearStudyTime()
+    clearPlaces()
     await db.transaction('rw', db.tables, () => Promise.all(db.tables.map((table) => table.clear())))
   })
 

@@ -156,6 +156,7 @@ function Reader({ reading }: { reading: Reading }) {
 
           <Section title="Check your understanding" lead="Look back at the text whenever you like" className="mt-14 border-t border-line pt-10">
             <Quiz
+              id={reading.id}
               questions={questions.filter((q) => q.topic === reading.id)}
               showPassage={false}
               onFinish={(score) => finish(scoreText(score), score)}

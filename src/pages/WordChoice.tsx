@@ -11,12 +11,10 @@ export function WordChoice() {
   return choice ? <Guide key={choice.id} choice={choice} /> : <NotFound />
 }
 
-function Guide({ choice }: { choice: Choice }) {
-  const following = wordChoices[(wordChoices.indexOf(choice) + 1) % wordChoices.length]
+/** The words side by side, without questions. */
+export function Comparison({ choice }: { choice: Choice }) {
   return (
-    <FocusPage title={choice.title} back={{ to: '/vocabulary', label: 'Vocabulary' }} width="max-w-3xl">
-      <LevelLabel level={choice.level} minutes={activityById.get(choice.id)!.minutes} />
-      <h1 className="mt-1 text-[1.75rem] sm:text-[2rem]">{choice.title}</h1>
+    <>
       <p className="mt-3 text-lg">{choice.intro}</p>
 
       <CompareTable
@@ -35,9 +33,21 @@ function Guide({ choice }: { choice: Choice }) {
           <Rich text={choice.note} />
         </p>
       </div>
+    </>
+  )
+}
+
+function Guide({ choice }: { choice: Choice }) {
+  const following = wordChoices[(wordChoices.indexOf(choice) + 1) % wordChoices.length]
+  return (
+    <FocusPage title={choice.title} back={{ to: '/vocabulary', label: 'Vocabulary' }} width="max-w-3xl">
+      <LevelLabel level={choice.level} minutes={activityById.get(choice.id)!.minutes} />
+      <h1 className="mt-1 text-[1.75rem] sm:text-[2rem]">{choice.title}</h1>
+      <Comparison choice={choice} />
 
       <Section title="Try it" className="mt-12 border-t border-line pt-10">
         <Quiz
+          id={choice.id}
           questions={questions.filter((q) => q.topic === choice.id)}
           onFinish={(score) =>
             completeActivity({ id: choice.id, category: 'vocabulary', score }, { title: choice.title, detail: scoreText(score) })

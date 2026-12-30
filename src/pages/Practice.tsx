@@ -4,7 +4,7 @@ import { Quiz } from '../components/Quiz'
 import { Button, EmptyState, FocusPage, LinkButton, Meter, PageHeader, Section } from '../components/ui'
 import { type Category, type Question, activityById, questions } from '../content'
 import type { Data } from '../lib/db'
-import { type PracticeSet, lowerFirst, marked, mistakes, pickQuestions, practicePool, practiceSets, ratio, scoreBy, scoreText } from '../lib/learning'
+import { type PracticeSet, REVIEW_SIZE, lowerFirst, marked, mistakes, pickQuestions, practicePool, practiceSets, ratio, scoreBy, scoreText } from '../lib/learning'
 import { addLog, useData } from '../lib/store'
 import { NotFound } from './NotFound'
 
@@ -82,6 +82,7 @@ export function PracticeSession() {
     return (
       <Session
         key={topic}
+        id={`topic:${topic}`}
         title={`Practise ${lowerFirst(activity.short)}`}
         lead="A few questions to bring it back"
         category={activity.category}
@@ -95,24 +96,38 @@ export function PracticeSession() {
     )
   if (!Object.hasOwn(practiceSets, set)) return <NotFound />
   const { title, lead } = practiceSets[set as PracticeSet]
-  return <Session key={set} title={title} lead={lead} category="practice" pool={(data) => practicePool(set as PracticeSet, data, SESSION_SIZE)} />
+  return (
+    <Session
+      key={set}
+      id={`practice:${set}`}
+      title={title}
+      lead={lead}
+      category="practice"
+      size={set === 'review' ? REVIEW_SIZE : SESSION_SIZE}
+      pool={(data) => practicePool(set as PracticeSet, data, SESSION_SIZE)}
+    />
+  )
 }
 
 function Session({
+  id,
   title,
   lead,
   category,
   pool,
+  size = SESSION_SIZE,
   extra,
 }: {
+  id: string
   title: string
   lead: string
   category: Category
   pool: (data: Data) => Question[]
+  size?: number
   extra?: React.ReactNode
 }) {
   const data = useData()
-  const pick = () => pickQuestions(pool(data), data.answers, SESSION_SIZE)
+  const pick = () => pickQuestions(pool(data), data.answers, size)
   const [round, setRound] = useState(0)
   const [picked, setPicked] = useState(pick)
   return (
@@ -122,6 +137,7 @@ function Session({
       {picked.length ? (
         <Quiz
           key={round}
+          id={id}
           questions={picked}
           onFinish={(score) => addLog({ category, title, detail: scoreText(score) })}
         >
@@ -139,8 +155,11 @@ function Session({
           </LinkButton>
         </Quiz>
       ) : (
-        <EmptyState title="No mistakes to review" action={<LinkButton to="/practice/mixed">Start mixed practice</LinkButton>}>
-          You have put every one of them right.
+        <EmptyState
+          title={id === 'practice:review' ? 'Nothing to review today' : 'No mistakes to review'}
+          action={<LinkButton to="/practice/mixed">Start mixed practice</LinkButton>}
+        >
+          {id === 'practice:review' ? 'Questions come back when it is time to refresh them.' : 'You have put every one of them right.'}
         </EmptyState>
       )}
     </FocusPage>

@@ -119,7 +119,7 @@ export const foundation: GrammarLesson[] = [
       notice: 'Even in quick messages, nearly every verb has a subject. Friends do sometimes drop it (“Going to the shop”), but that is a shortcut for casual messages. Learn the full form first.',
     },
     check: [
-      choice('Which one is a complete sentence?', ['Because the bus was late.', 'The bus was late.', 'Running for the bus.'], 1, 'It has a subject (the bus) and a verb (was), and it can stand alone. The first one leaves you waiting for the rest, and the third has no subject.'),
+      choice('Which one is a complete sentence?', ['Because the bus was late.', 'The bus was late.', 'Running for the bus.'], 1, 'It has a subject (the bus) and a verb (was), and it can stand alone. “Because the bus was late” leaves you waiting for the rest, and “Running for the bus” has no subject.'),
       gap('___ is a letter for you on the table.', ['there'], 'You are saying that something exists, so use There is.'),
     ],
     takeaways: ['Subject, verb, object, then place and time', 'Give every verb a subject, even if it is only it or there', 'Keep the verb next to its object'],

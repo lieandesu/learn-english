@@ -7,11 +7,13 @@ import { Grammar } from './pages/Grammar'
 import { GrammarLesson } from './pages/GrammarLesson'
 import { Home } from './pages/Home'
 import { NotFound } from './pages/NotFound'
+import { NotePage, Notes } from './pages/Notes'
 import { Path } from './pages/Path'
 import { Practice, PracticeSession } from './pages/Practice'
 import { Progress } from './pages/Progress'
 import { Reading } from './pages/Reading'
 import { ReadingView } from './pages/ReadingView'
+import { Resources } from './pages/Resources'
 import { Settings } from './pages/Settings'
 import { Vocabulary, WordPage } from './pages/Vocabulary'
 import { WordChoice } from './pages/WordChoice'
@@ -48,14 +50,17 @@ export function App() {
         <Route element={<AppLayout />}>
           <Route index element={<Home />} />
           <Route path="path" element={<Path />} />
+          <Route path="notes" element={<Notes />} />
           <Route path="grammar" element={<Grammar />} />
           <Route path="vocabulary" element={<Vocabulary />} />
           <Route path="reading" element={<Reading />} />
           <Route path="writing" element={<Writing />} />
           <Route path="practice" element={<Practice />} />
           <Route path="progress" element={<Progress />} />
+          <Route path="resources" element={<Resources />} />
           <Route path="settings" element={<Settings />} />
         </Route>
+        <Route path="notes/:id" element={<NotePage />} />
         <Route path="grammar/:id" element={<GrammarLesson />} />
         <Route path="vocabulary/review" element={<Flashcards />} />
         <Route path="vocabulary/choose/:id" element={<WordChoice />} />

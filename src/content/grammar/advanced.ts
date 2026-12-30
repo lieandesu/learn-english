@@ -59,7 +59,7 @@ export const advanced: GrammarLesson[] = [
     },
     check: [
       choice('Which is the most cautious claim?', ['This drug cures headaches.', 'This drug always works.', 'This drug may ease some headaches.'], 2, 'May and some both limit the claim, and ease promises less than cure.'),
-      choice('Which sentence gives the reader the most information?', ['The hotel had some issues.', 'The hotel was not very good.', 'The hotel had no hot water for two days.'], 2, 'The first two only give a feeling. The third gives a fact, and the reader can judge.'),
+      choice('Which sentence gives the reader the most information?', ['The hotel had some issues.', 'The hotel was not very good.', 'The hotel had no hot water for two days.'], 2, '“Two days without hot water” is a fact, and the reader can judge it. The others only give a feeling.'),
     ],
     takeaways: ['Choose a verb you could defend: suggest, show or prove', 'State the limits: how many, how often, for whom', 'One honest hedge, then stop'],
     questions: [
@@ -196,7 +196,7 @@ export const advanced: GrammarLesson[] = [
     },
     check: [
       choice('Which ending suits an email to a company you have never contacted?', ['Cheers,', 'See ya,', 'Kind regards,'], 2, 'Kind regards is polite and neutral. Cheers is friendly and mostly British or Australian.'),
-      choice('Which one is the gentlest reminder?', ['You still haven’t replied.', 'Reply to me today.', 'I wonder whether you’ve had time to look at my email.'], 2, 'I wonder whether leaves the reader room. The first sounds like blame, and the second is an order.'),
+      choice('Which one is the gentlest reminder?', ['You still haven’t replied.', 'Reply to me today.', 'I wonder whether you’ve had time to look at my email.'], 2, 'I wonder whether leaves the reader room. “You still haven’t replied” sounds like blame, and “Reply to me today” is an order.'),
     ],
     takeaways: ['Think about distance, weight and purpose before you write', 'Clear and polite is formal enough for almost everything', 'Read once for tone: does one word come from another level?'],
     questions: [
@@ -274,7 +274,7 @@ export const advanced: GrammarLesson[] = [
       correct('She enjoys painting, to run and cooking.', ['She enjoys painting, running and cooking.', 'She enjoys painting, running, and cooking.'], 'Keep the same form in all three parts: painting, running and cooking.'),
       choice('“Do we want our children to be safe, or do we want to save money?” What is the weakness?', ['It has no verb', 'It pretends that there are only two choices', 'It is not a question'], 1, 'Perhaps there is a safe plan that also costs less. A balanced sentence can hide a false choice.'),
       gap('The plan is easy to describe and hard ___ follow.', ['to'], 'Easy to describe, hard to follow: both halves need the same shape.'),
-      choice('Which ending is strongest for a short talk about reading?', ['In conclusion, reading has many benefits in various ways.', 'So that is all. Any questions?', 'Open a book tonight. Close it only when you must.'], 2, 'It gives the audience something to do, and open and close balance each other. The first could end a talk on any subject.'),
+      choice('Which ending is strongest for a short talk about reading?', ['In conclusion, reading has many benefits in various ways.', 'So that is all. Any questions?', 'Open a book tonight. Close it only when you must.'], 2, 'It gives the audience something to do, and open and close balance each other. “In conclusion, reading has many benefits” could end a talk on any subject.'),
       write('Write one or two sentences that persuade people to walk more. Use one pattern from this lesson.', 'The car gets you there faster. Walking lets you arrive.', ['You used one pattern, not several', 'Parallel parts have the same shape', 'There is a real idea behind the style'], 'The contrast between getting there and arriving carries the argument: walking changes how you feel, not only where you are.'),
     ],
   },

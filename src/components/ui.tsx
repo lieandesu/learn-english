@@ -1,9 +1,10 @@
-import { BookOpen, Check, ChevronLeft, Dumbbell, Layers, type LucideIcon, PenLine, SpellCheck, Volume2 } from 'lucide-react'
-import { type ButtonHTMLAttributes, Fragment, type ReactNode, useId } from 'react'
+import { BookOpen, Check, ChevronLeft, Dumbbell, Layers, type LucideIcon, PenLine, SpellCheck, Timer, Volume2 } from 'lucide-react'
+import { type ButtonHTMLAttributes, Fragment, type ReactNode, useEffect, useId, useState } from 'react'
 import { Link, type LinkProps } from 'react-router'
 import { type Category, type Level, levelNames } from '../content'
 import { canSpeak, speak } from '../lib/speech'
 import { useData } from '../lib/store'
+import { addSecond, clock, studyTime } from '../lib/studyTime'
 
 /** One colour and one icon per kind of learning, everywhere in the app. */
 export const categories: Record<Category, { label: string; icon: LucideIcon; tint: string; text: string }> = {
@@ -128,6 +129,18 @@ export function EmptyState({ title, children, action }: { title: string; childre
   )
 }
 
+/** Shown when a lesson or a quiz opens at the place where it was left. */
+export function Resumed({ onRestart }: { onRestart: () => void }) {
+  return (
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-x-4 rounded-2xl bg-butter-soft px-5 py-2">
+      <p>You’re back where you stopped.</p>
+      <button type="button" onClick={onRestart} className="min-h-11 font-semibold text-sage underline underline-offset-4">
+        Start over
+      </button>
+    </div>
+  )
+}
+
 /** The small tick that draws itself when something is finished. */
 export function DoneMark({ size = 24 }: { size?: number }) {
   return (
@@ -224,6 +237,23 @@ export function Checkbox({ checked, onChange, children }: { checked: boolean; on
   )
 }
 
+/** Today’s study time. Runs while a study page is open and its browser tab is showing. */
+function StudyTimer() {
+  const [seconds, setSeconds] = useState(studyTime)
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (!document.hidden) setSeconds(addSecond())
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [])
+  return (
+    <span role="timer" aria-label="Study time today" title="Study time today" className="flex items-center gap-1.5 text-sm text-muted tabular-nums">
+      <Timer size={16} strokeWidth={1.75} aria-hidden />
+      {clock(seconds)}
+    </span>
+  )
+}
+
 /** The quiet layout for doing one thing: a lesson, a text, a set of questions. */
 export function FocusPage({
   title,
@@ -253,7 +283,10 @@ export function FocusPage({
             {back.label}
           </Link>
           <span className="min-w-0 flex-1 truncate text-center text-[0.9375rem] text-muted max-sm:invisible">{title}</span>
-          <div className="flex shrink-0 justify-end sm:min-w-24">{controls}</div>
+          <div className="flex shrink-0 items-center justify-end gap-3 sm:min-w-24">
+            <StudyTimer />
+            {controls}
+          </div>
         </div>
         {progress !== undefined && (
           <div className="absolute inset-x-0 -bottom-px">

@@ -3,9 +3,11 @@ import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useParams } from 'react-router'
 import { Quiz } from '../components/Quiz'
-import { BeforeAfter, Button, CompareTable, FocusPage, LevelLabel, LinkButton, Rich } from '../components/ui'
+import { BeforeAfter, Button, CompareTable, FocusPage, LevelLabel, LinkButton, Resumed, Rich } from '../components/ui'
 import { type GrammarLesson as Lesson, checkQuestions, grammarLessons, lessonById, questions } from '../content'
+import type { ActivityState } from '../lib/db'
 import { scoreText } from '../lib/learning'
+import { loadStep, saveStep } from '../lib/places'
 import { completeActivity, saveProgress, useData } from '../lib/store'
 import { NotFound } from './NotFound'
 
@@ -14,18 +16,26 @@ export function GrammarLesson() {
   return lesson ? <LessonSession key={lesson.id} lesson={lesson} /> : <NotFound />
 }
 
+/** The last step opened here, unless there has been progress since then, such as finishing it on another device. */
+function openingStep(id: string, activity: ActivityState | undefined, count: number) {
+  const place = loadStep(id)
+  if (place && place.at > (activity?.updatedAt ?? 0)) return Math.min(count - 1, place.step)
+  return activity?.status === 'started' ? Math.min(count - 1, Math.round(activity.progress * count)) : 0
+}
+
 function LessonSession({ lesson }: { lesson: Lesson }) {
   const steps = ['The idea', 'In real use', lesson.styleNotes ? 'Weaker and stronger' : 'Common mistakes', 'Quick check', 'Practice', 'Key takeaways']
   const activity = useData().activities[lesson.id]
-  const [step, setStep] = useState(() =>
-    activity?.status === 'started' ? Math.min(steps.length - 1, Math.round(activity.progress * steps.length)) : 0,
-  )
+  const [step, setStep] = useState(() => openingStep(lesson.id, activity, steps.length))
+  const [resumed, setResumed] = useState(step > 0)
   const heading = useRef<HTMLHeadingElement>(null)
 
   function goTo(next: number) {
+    setResumed(false)
     flushSync(() => setStep(next))
     window.scrollTo(0, 0)
     heading.current?.focus()
+    saveStep(lesson.id, next)
     if (next > step) void saveProgress(lesson.id, 'grammar', next / steps.length)
   }
 
@@ -56,6 +66,7 @@ function LessonSession({ lesson }: { lesson: Lesson }) {
       </ol>
 
       <div key={step} className="animate-enter mt-8">
+        {resumed && step < 3 && <Resumed onRestart={() => goTo(0)} />}
         <h2 ref={heading} tabIndex={-1} className="text-xl outline-none">
           {steps[step]}
           <span className="ml-2 font-sans text-sm font-normal text-muted sm:hidden">
@@ -67,7 +78,7 @@ function LessonSession({ lesson }: { lesson: Lesson }) {
         {step === 2 && <Mistakes lesson={lesson} />}
         {step === 3 && (
           <div key="check" className="mt-4">
-            <Quiz questions={checkQuestions.get(lesson.id)!} onFinish={() => {}}>
+            <Quiz id={`${lesson.id}:check`} questions={checkQuestions.get(lesson.id)!} onFinish={() => {}}>
               <Button onClick={() => goTo(4)}>Go to practice</Button>
               <Button variant="secondary" onClick={() => goTo(0)}>
                 Read the idea again
@@ -78,6 +89,7 @@ function LessonSession({ lesson }: { lesson: Lesson }) {
         {step === 4 && (
           <div key="practice" className="mt-4">
             <Quiz
+              id={lesson.id}
               questions={questions.filter((q) => q.topic === lesson.id)}
               onFinish={(score) =>
                 completeActivity(
@@ -93,7 +105,8 @@ function LessonSession({ lesson }: { lesson: Lesson }) {
         {step === 5 && <Takeaways lesson={lesson} />}
       </div>
 
-      {step < 4 && (
+      {/* A quiz has no Back or Next, so the answers are not one tap away. */}
+      {step < 3 && (
         <div className="mt-10 flex justify-between gap-3">
           {step > 0 ? (
             <Button variant="secondary" onClick={() => goTo(step - 1)}>
@@ -109,7 +122,7 @@ function LessonSession({ lesson }: { lesson: Lesson }) {
   )
 }
 
-function Idea({ lesson }: { lesson: Lesson }) {
+export function Idea({ lesson }: { lesson: Lesson }) {
   return (
     <>
       <p className="mt-3 text-lg">
@@ -151,7 +164,7 @@ function Idea({ lesson }: { lesson: Lesson }) {
   )
 }
 
-function Examples({ lesson }: { lesson: Lesson }) {
+export function Examples({ lesson }: { lesson: Lesson }) {
   return (
     <>
       <p className="mt-2 text-muted">Read each one aloud. Notice the words in bold.</p>
@@ -182,21 +195,27 @@ function Examples({ lesson }: { lesson: Lesson }) {
   )
 }
 
+export function TakeawayList({ lesson }: { lesson: Lesson }) {
+  return (
+    <ol className="mt-6 divide-y divide-line border-y border-line">
+      {lesson.takeaways.map((takeaway) => (
+        <li key={takeaway} className="flex gap-3 py-4 text-lg">
+          <Check size={18} strokeWidth={2.5} aria-hidden className="mt-1.5 shrink-0 text-sage" />
+          <span>
+            <Rich text={takeaway} />
+          </span>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
 function Takeaways({ lesson }: { lesson: Lesson }) {
   const following = grammarLessons[grammarLessons.indexOf(lesson) + 1]
   return (
     <>
       <p className="mt-2 text-muted">Close your eyes and say these in your own words. If you can, they are yours.</p>
-      <ol className="mt-6 divide-y divide-line border-y border-line">
-        {lesson.takeaways.map((takeaway) => (
-          <li key={takeaway} className="flex gap-3 py-4 text-lg">
-            <Check size={18} strokeWidth={2.5} aria-hidden className="mt-1.5 shrink-0 text-sage" />
-            <span>
-              <Rich text={takeaway} />
-            </span>
-          </li>
-        ))}
-      </ol>
+      <TakeawayList lesson={lesson} />
       <div className="mt-8 flex flex-wrap gap-3">
         {following ? (
           <LinkButton to={`/grammar/${following.id}`}>Next: {following.short}</LinkButton>
@@ -211,7 +230,7 @@ function Takeaways({ lesson }: { lesson: Lesson }) {
   )
 }
 
-function Mistakes({ lesson }: { lesson: Lesson }) {
+export function Mistakes({ lesson }: { lesson: Lesson }) {
   if (lesson.styleNotes)
     return (
       <>

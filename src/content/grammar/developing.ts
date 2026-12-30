@@ -486,7 +486,7 @@ export const developing: GrammarLesson[] = [
       gap('I won’t go to the party ___ you come with me. I don’t know anyone there!', ['unless'], 'Unless means if not: I won’t go if you don’t come.'),
       spot('Although | the shop was closed, | but we could | see a light inside.', 2, 'we could', 'Although already shows the contrast, so but is one word too many.'),
       order('She | kept working | although | she | was exhausted', 'The supporting clause can come second, as here, or first with a comma.', ['Although she was exhausted she kept working']),
-      choice('A friend writes, “Because I missed the bus. I was late.” Which version repairs it?', ['Because I missed the bus, I was late.', 'Because I missed the bus; I was late.', 'I missed the bus. Because I was late.'], 0, 'The because part cannot stand alone. Join it to the main idea with a comma, or put it second: “I was late because I missed the bus.” The third version changes the meaning: being late becomes the reason.'),
+      choice('A friend writes, “Because I missed the bus. I was late.” Which version repairs it?', ['Because I missed the bus, I was late.', 'Because I missed the bus; I was late.', 'I missed the bus. Because I was late.'], 0, 'The because part cannot stand alone. Join it to the main idea with a comma, or put it second: “I was late because I missed the bus.” Be careful with “I missed the bus. Because I was late.” It changes the meaning: being late becomes the reason.'),
       write('Join these three ideas into one or two smooth sentences.', 'Although the flat is small, I love it because it gets the sun all morning.', ['The relationship between the ideas is clear', 'You used one joining word for each link', 'It still sounds like something you would say'], 'Although shows the contrast between small and love. Because gives the reason. Nothing is repeated.', 'The flat is small. I love it. It gets the sun all morning.'),
     ],
   },
@@ -638,7 +638,7 @@ export const developing: GrammarLesson[] = [
       notice: 'In the first sentence, only some passengers had tickets. In the second, all of them did. The commas change the facts.',
     },
     check: [
-      choice('Which one is punctuated correctly?', ['It was cold, we lit a fire.', 'It was cold so, we lit a fire.', 'It was cold, so we lit a fire.'], 2, 'A comma needs help from a joining word. The first sentence joins two complete sentences with a comma alone, and the second puts the comma in the wrong place.'),
+      choice('Which one is punctuated correctly?', ['It was cold, we lit a fire.', 'It was cold so, we lit a fire.', 'It was cold, so we lit a fire.'], 2, 'A comma needs help from a joining word. “It was cold, we lit a fire” joins two complete sentences with a comma alone, and “cold so, we” puts the comma in the wrong place.'),
       choice('Two sisters share a room. It is ___ room.', ['my sister’s', 'my sisters', 'my sisters’'], 2, 'There are two sisters, so the apostrophe goes after the plural -s.'),
     ],
     takeaways: ['If both sides can stand alone, a comma is not enough', 'Extra detail takes commas on both sides', 'Apostrophes show owners and missing letters, never plurals'],
@@ -707,7 +707,7 @@ export const developing: GrammarLesson[] = [
       notice: 'Nothing here is difficult, but almost every line is a ready-made phrase. Notice how “I’d love to, but” makes the change easy to accept.',
     },
     check: [
-      choice('A friend says, “I passed my driving test!” Which reply sounds most natural?', ['I congratulate you on this success.', 'That’s great! Well done.', 'It is good that you passed.'], 1, 'All three are grammatical. The second one is what a friend would say; the first sounds like a speech.'),
+      choice('A friend says, “I passed my driving test!” Which reply sounds most natural?', ['I congratulate you on this success.', 'That’s great! Well done.', 'It is good that you passed.'], 1, 'All three are grammatical. “That’s great! Well done” is what a friend would say. “I congratulate you” sounds like a speech.'),
       choice('“Would you mind ___ the door?”', ['close', 'to close', 'closing'], 2, 'Would you mind is followed by -ing.'),
     ],
     takeaways: ['Contractions are normal in speech and friendly writing', 'Collect useful phrases, not only words', 'Soften requests with could you, and disagreement with I’m not sure'],

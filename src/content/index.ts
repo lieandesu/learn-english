@@ -87,6 +87,13 @@ export const wordChoiceById = byId(wordChoices)
 export const readingById = byId(readings)
 export const writingById = byId(writingTasks)
 
+const noteGroups = ['Building sentences', 'Tenses', 'Nouns and details', 'Style and tone', 'Varieties of English'] as const
+/** The topics on the Notes page, each with the ids of its lessons or word choices. */
+export const noteTopics: { title: string; ids: string[] }[] = [
+  ...noteGroups.map((title) => ({ title, ids: grammarLessons.filter((l) => l.group === title).map((l) => l.id) })),
+  { title: 'Choosing the right word', ids: wordChoices.map((c) => c.id) },
+]
+
 /** Anything on the learning path that can be started and finished. */
 export interface Activity {
   id: string

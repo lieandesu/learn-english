@@ -2,8 +2,9 @@ import { Check, Lightbulb } from 'lucide-react'
 import { type FormEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import { type MatchQuestion, type OrderQuestion, type Question, type WriteQuestion, readingSkills } from '../content'
 import { type Response, answerText, isCorrect, shuffle } from '../lib/learning'
+import { clearQuiz, loadQuiz, saveQuiz } from '../lib/places'
 import { recordAnswer } from '../lib/store'
-import { Button, DoneMark, Meter } from './ui'
+import { Button, DoneMark, Meter, Resumed } from './ui'
 
 const instructions: Record<Question['kind'], string> = {
   choice: 'Choose the best answer',
@@ -48,28 +49,38 @@ function instruction(q: Question, showPassage: boolean) {
   return instructions[q.kind]
 }
 
-/** Shows one question at a time with feedback after each, then a summary. `children` are the next steps in the summary. */
+/** A new order every time, with open writing last because it takes the longest. */
+const mix = (questions: Question[]) => shuffle(questions).sort((a, b) => Number(a.kind === 'write') - Number(b.kind === 'write'))
+
+/**
+ * Shows one question at a time with feedback after each, then a summary. `children` are the next steps in the summary.
+ * A quiz closed halfway continues from the same place, found by its `id`.
+ */
 export function Quiz({
+  id,
   questions,
   onFinish,
   showPassage = true,
   children,
 }: {
+  id: string
   questions: Question[]
   onFinish: (score: { correct: number; total: number }) => void
   showPassage?: boolean
   children: ReactNode
 }) {
-  // The first render's list: parents may rebuild the array when saved data changes.
-  const [original] = useState(questions)
-  const [round, setRound] = useState(original)
-  const [index, setIndex] = useState(0)
-  const [response, setResponse] = useState<Response>(() => initialResponse(original[0]))
+  const [saved] = useState(() => loadQuiz(id))
+  const [round, setRound] = useState(() => saved?.round ?? mix(questions))
+  const [index, setIndex] = useState(saved?.index ?? 0)
+  const [response, setResponse] = useState<Response>(() => initialResponse(round[index]))
   const [checked, setChecked] = useState(false)
-  const [missed, setMissed] = useState<Question[]>([])
+  const [missed, setMissed] = useState<Question[]>(saved?.missed ?? [])
+  const [isRetry, setIsRetry] = useState(saved?.retry ?? false)
+  const [resumed, setResumed] = useState(!!saved)
   const nextButton = useRef<HTMLButtonElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
-  const isRetry = round !== original
+  const place = `${isRetry} ${index}`
+  const shown = useRef(place)
   const finished = index === round.length
 
   useEffect(() => {
@@ -77,10 +88,16 @@ export function Quiz({
   }, [checked])
   useEffect(() => {
     // Not on first render: the page itself has just taken focus.
-    if (index > 0 || isRetry) heading.current?.focus()
-  }, [index, isRetry])
+    if (shown.current === place) return
+    shown.current = place
+    heading.current?.focus()
+  }, [place])
 
-  function start(list: Question[]) {
+  function start(questions: Question[], retry: boolean) {
+    const list = mix(questions)
+    clearQuiz(id)
+    setResumed(false)
+    setIsRetry(retry)
     setRound(list)
     setIndex(0)
     setMissed([])
@@ -124,7 +141,7 @@ export function Quiz({
         <div className="mt-8 flex flex-wrap gap-3">
           {children}
           {missed.length > 0 && (
-            <Button variant="secondary" onClick={() => start(missed)}>
+            <Button variant="secondary" onClick={() => start(missed, true)}>
               Try the missed ones again
             </Button>
           )}
@@ -148,12 +165,16 @@ export function Quiz({
     void recordAnswer(question, correct)
     const nowMissed = correct ? missed : [...missed, question]
     setMissed(nowMissed)
+    setResumed(false)
+    // The last question is asked again after closing, because its answer also finishes the activity.
+    if (index + 1 < round.length) saveQuiz(id, { round, index: index + 1, missed: nowMissed, retry: isRetry })
     return nowMissed
   }
 
   function next(nowMissed = missed) {
     const following = index + 1
     if (following === round.length) {
+      clearQuiz(id)
       if (!isRetry) onFinish(score(nowMissed))
     } else setResponse(initialResponse(round[following]))
     setIndex(following)
@@ -162,6 +183,7 @@ export function Quiz({
 
   return (
     <div>
+      {resumed && <Resumed onRestart={() => start(questions, false)} />}
       <p className="mb-2 text-sm text-muted">
         Question {index + 1} of {round.length}
       </p>
@@ -334,6 +356,11 @@ function QuestionBody({
   checked: boolean
   onChange: (response: Response) => void
 }) {
+  // Answers move around, but the parts of a sentence keep their order.
+  const [places] = useState(() => {
+    if (question.kind === 'spot') return question.parts.map((_, i) => i)
+    return 'options' in question ? shuffle(question.options.map((_, i) => i)) : []
+  })
   const text = {
     value: String(response ?? ''),
     onChange: (e: { target: { value: string } }) => onChange(e.target.value),
@@ -361,7 +388,8 @@ function QuestionBody({
             </p>
           )}
           <div className={`mt-5 flex gap-2.5 ${inline ? 'flex-wrap' : 'flex-col'}`}>
-            {options.map((option, i) => {
+            {places.map((i) => {
+              const option = options[i]
               const state = !checked
                 ? 'border-line bg-card hover:border-control has-checked:border-sage has-checked:bg-sage-soft'
                 : i === question.answer

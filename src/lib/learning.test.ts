@@ -8,6 +8,7 @@ import {
   currentStage,
   dailyPlan,
   dayKey,
+  dueQuestions,
   isCorrect,
   mistakes,
   nextReading,
@@ -114,6 +115,22 @@ describe('mistakes and practice', () => {
   it('scores only the last ten answers', () => {
     const list = [...Array(5).fill(answer('articles:0', false)), ...Array(10).fill(answer('articles:0', true))]
     expect(scoreBy(list, (a) => a.topic)).toEqual([{ key: 'articles', correct: 10, total: 10 }])
+  })
+})
+
+describe('spaced review', () => {
+  const due = (list: [correct: boolean, day: string][], on: string) => dueQuestions(list.map(([c, day]) => answer('articles:0', c, at(day))), on).length
+  it('waits 3 days after a right answer, then longer', () => {
+    expect([due([[true, '2026-03-01']], '2026-03-03'), due([[true, '2026-03-01']], '2026-03-04')]).toEqual([0, 1])
+    const twice: [boolean, string][] = [[true, '2026-03-01'], [true, '2026-03-04']]
+    expect([due(twice, '2026-03-10'), due(twice, '2026-03-11')]).toEqual([0, 1])
+  })
+  it('brings a wrong answer back the next day, even when it is put right the same day', () => {
+    expect([due([[false, '2026-03-01'], [true, '2026-03-01']], '2026-03-01'), due([[false, '2026-03-01'], [true, '2026-03-01']], '2026-03-02')]).toEqual([0, 1])
+  })
+  it('does not push the date away for extra practice, and leaves open writing out', () => {
+    expect(due([[true, '2026-03-01'], [true, '2026-03-02'], [true, '2026-03-03']], '2026-03-04')).toBe(1)
+    expect(dueQuestions([{ ...answer('articles:0', true, at('2026-03-01')), kind: 'write' }], today)).toEqual([])
   })
 })
 

@@ -2,12 +2,14 @@ import { ArrowRight, Check } from 'lucide-react'
 import { Link } from 'react-router'
 import { Shelf } from '../components/Shelf'
 import { AddWordButton, WordHeading } from '../components/Word'
-import { CategoryIcon, LevelLabel, LinkButton, Meter, Section, cardClass, categories } from '../components/ui'
+import { Button, CategoryIcon, LevelLabel, LinkButton, Meter, Section, cardClass, categories } from '../components/ui'
 import { activities, activityById, words } from '../content'
 import type { Data } from '../lib/db'
-import { addDays, currentStage, dailyPlan, dayKey, learnedCount, marked, ratio, recommend, streak } from '../lib/learning'
+import { REVIEW_SIZE, addDays, currentStage, dailyPlan, dayKey, dueQuestions, learnedCount, marked, ratio, recommend, streak } from '../lib/learning'
 import { useData } from '../lib/store'
+import { clock, studyTime } from '../lib/studyTime'
 import { useSyncState } from '../lib/sync'
+import { useUpdated } from '../lib/update'
 import { focusGoals } from './Settings'
 
 const encouragement = [
@@ -41,6 +43,7 @@ export function Home() {
   const others = suggestions.filter((s) => (unfinished ? s.to !== activityById.get(unfinished.id)!.to : s !== suggestions[0])).slice(0, 3)
   const stage = currentStage(data.activities)
   const sync = useSyncState()
+  const updated = useUpdated()
 
   return (
     <>
@@ -61,7 +64,18 @@ export function Home() {
             Change<span className="sr-only"> your goal</span>
           </Link>
         </p>
+        <p className="mt-1 text-[0.9375rem]">
+          <span className="text-muted">Studied today: </span>
+          <span className="font-semibold tabular-nums">{clock(studyTime())}</span>
+        </p>
       </header>
+
+      {updated && (
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-2xl bg-butter-soft px-5 py-3">
+          <p>A new version of this app is ready. Your progress stays.</p>
+          <Button onClick={() => location.reload()}>Update now</Button>
+        </div>
+      )}
 
       {sync === 'denied' && (
         <p className="mt-6 rounded-2xl bg-butter-soft px-5 py-3">
@@ -78,6 +92,7 @@ export function Home() {
       <div className="mt-6 grid gap-x-10 xl:grid-cols-[minmax(0,1fr)_19rem] xl:grid-rows-[auto_1fr]">
         <div className="min-w-0">
           {unfinished ? <Continue activity={unfinished} /> : <UpNext suggestion={suggestions[0]} first={!data.log.length} />}
+          <Review data={data} today={today} />
           <Today data={data} today={today} />
         </div>
 
@@ -166,6 +181,28 @@ function UpNext({ suggestion, first }: { suggestion: ReturnType<typeof recommend
           <ArrowRight size={18} strokeWidth={1.75} aria-hidden />
         </LinkButton>
       </div>
+    </section>
+  )
+}
+
+/** Spaced review of questions answered on earlier days. */
+function Review({ data, today }: { data: Data; today: string }) {
+  const due = dueQuestions(data.answers, today).length
+  return (
+    <section aria-labelledby="review" className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 rounded-2xl bg-stone-soft p-6 sm:px-8">
+      <div className="max-w-md">
+        <h2 id="review" className="text-xl">
+          {due ? 'Review today' : 'Nothing to review today'}
+        </h2>
+        <p className="mt-1">
+          {due
+            ? `${due} ${due === 1 ? 'question' : 'questions'} from earlier days, just before you forget them${due > REVIEW_SIZE ? `. You get ${REVIEW_SIZE} at a time` : ''}.`
+            : data.answers.length
+              ? 'Questions you get right come back after 3, 7, 14 and 30 days. Missed ones come back the next day.'
+              : 'Questions you answer will come back here a few days later, so that you remember them.'}
+        </p>
+      </div>
+      {due > 0 && <LinkButton to="/practice/review">Start review</LinkButton>}
     </section>
   )
 }
